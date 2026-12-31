@@ -21,7 +21,7 @@ jobs:
       DONUT_RPC: ${{ secrets.DONUT_RPC }}
       ALLOW_PAID: '0'
       DONUT_MIN_ETH_RESERVE: '500000000000000'
-      DONUT_UNWRAP: '0'
+      DONUT_UNWRAP: '1'
       DONUT_LOG: donut-bot.log
       PYTHONUNBUFFERED: '1'
     steps:
