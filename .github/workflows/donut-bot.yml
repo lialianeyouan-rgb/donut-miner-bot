@@ -1,0 +1,49 @@
+name: Donut Miner (free mining)
+
+on:
+  schedule:
+    # Every hour. Each run waits for the next epoch expiry, mines for free,
+    # sells DONUT and (optionally) unwraps WETH, then exits.
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: donut-bot
+  cancel-in-progress: false
+
+jobs:
+  mine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DONUT_PK: ${{ secrets.DONUT_PK }}
+      DONUT_CONFIRM: '1'
+      DONUT_RPC: ${{ secrets.DONUT_RPC }}
+      ALLOW_PAID: '0'
+      DONUT_MIN_ETH_RESERVE: '500000000000000'
+      DONUT_UNWRAP: '0'
+      DONUT_LOG: '/dev/stdout'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Foundry (cast)
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run one mining cycle
+        run: python3 -u bot.py --once
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: donut-bot-log
+          path: donut-bot.log
+          if-no-files-found: ignore
+          retention-days: 7
