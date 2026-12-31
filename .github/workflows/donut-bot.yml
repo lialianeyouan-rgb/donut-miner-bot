@@ -1,1 +1,40 @@
-__CONTENT_WF__
+name: Donut Miner (24/7 free mining)
+
+on:
+  schedule:
+    # Every 30 minutes. Each job runs the bot for up to 5h45m, then the next
+    # queued run continues. Odd minute offsets reduce GitHub cron delays.
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: donut-bot
+  cancel-in-progress: false
+
+jobs:
+  mine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      DONUT_PK: ${{ secrets.DONUT_PK }}
+      DONUT_CONFIRM: '1'
+      DONUT_RPC: ${{ secrets.DONUT_RPC }}
+      ALLOW_PAID: '0'
+      DONUT_MIN_ETH_RESERVE: '500000000000000'
+      DONUT_UNWRAP: '0'
+      DONUT_LOG: /dev/stdout
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Foundry (cast)
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Donut miner continuously (exits before the 6h job limit)
+        run: python3 -u bot.py --live --max-minutes 345
