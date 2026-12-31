@@ -22,7 +22,7 @@ jobs:
       ALLOW_PAID: '0'
       DONUT_MIN_ETH_RESERVE: '500000000000000'
       DONUT_UNWRAP: '0'
-      DONUT_LOG: /dev/stdout
+      DONUT_LOG: donut-bot.log
       PYTHONUNBUFFERED: '1'
     steps:
       - name: Checkout
@@ -38,3 +38,12 @@ jobs:
 
       - name: Run Donut miner continuously (exits before the 6h job limit)
         run: python3 -u bot.py --live --max-minutes 345
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: donut-bot-log
+          path: donut-bot.log
+          if-no-files-found: ignore
+          retention-days: 7
