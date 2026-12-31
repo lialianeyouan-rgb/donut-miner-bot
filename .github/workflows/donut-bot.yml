@@ -14,7 +14,7 @@ concurrency:
 jobs:
   mine:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       DONUT_PK: ${{ secrets.DONUT_PK }}
       DONUT_CONFIRM: '1'
@@ -37,7 +37,7 @@ jobs:
           python-version: '3.12'
 
       - name: Run one mining cycle
-        run: python3 -u bot.py --once
+        run: python3 -u bot.py --live --once
 
       - name: Upload log
         if: always()
